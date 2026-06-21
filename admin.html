@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookNest — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1208;
+  --ink-2:#4A3F32;
+  --ink-3:#8A7D6E;
+  --paper:#FAF7F2;
+  --paper-2:#F2EDE5;
+  --paper-3:#E8E0D4;
+  --ember:#D44A0A;
+  --ember-light:#F05A18;
+  --ember-pale:#FDF0E8;
+  --gold:#C8922A;
+  --gold-pale:#FDF6E3;
+  --leaf:#2E6B40;
+  --leaf-pale:#EAF3EE;
+  --red:#B3261E;
+  --red-pale:#FBEAE9;
+  --radius-sm:6px;
+  --radius-md:12px;
+  --radius-lg:20px;
+  --shadow-card:0 2px 12px rgba(26,18,8,0.07);
+  --shadow-float:0 8px 32px rgba(26,18,8,0.18);
+  --font-display:'Playfair Display',Georgia,serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --t-fast:0.15s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-body);background:var(--paper-2);color:var(--ink);font-size:15px;line-height:1.55}
+button{font-family:var(--font-body);cursor:pointer}
+input,textarea,select{font-family:var(--font-body)}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ember);color:#fff}
+
+/* ── GATE ─────────────────────────────────────── */
+.gate{
+  position:fixed;inset:0;background:var(--ink);
+  display:flex;align-items:center;justify-content:center;z-index:1000;
+}
+.gate-card{
+  width:340px;background:var(--paper);border-radius:var(--radius-lg);
+  padding:40px 36px;box-shadow:var(--shadow-float);text-align:center;
+}
+.gate-mark{
+  width:48px;height:48px;background:var(--ember);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 18px;
+}
+.gate-title{font-family:var(--font-display);font-size:24px;margin-bottom:4px}
+.gate-sub{font-size:13px;color:var(--ink-3);margin-bottom:24px}
+.gate-input{
+  width:100%;padding:12px 14px;border:1.5px solid var(--paper-3);border-radius:var(--radius-sm);
+  font-size:14px;background:#fff;margin-bottom:10px;outline:none;transition:border-color var(--t-fast);
+  letter-spacing:2px;text-align:center;
+}
+.gate-input:focus{border-color:var(--ember)}
+.gate-btn{
+  width:100%;padding:12px;border:none;border-radius:var(--radius-sm);background:var(--ink);
+  color:#fff;font-size:14px;font-weight:500;transition:background var(--t-fast);
+}
+.gate-btn:hover{background:var(--ember)}
+.gate-err{font-size:12px;color:var(--red);margin-top:10px;min-height:14px}
+.gate-hint{font-size:11px;color:var(--ink-3);margin-top:18px;font-family:var(--font-mono)}
+
+/* ── LAYOUT ───────────────────────────────────── */
+.app{display:none;min-height:100vh}
+.app.show{display:flex}
+.sidebar{
+  width:230px;flex-shrink:0;background:var(--ink);color:#fff;
+  display:flex;flex-direction:column;padding:24px 16px;position:sticky;top:0;height:100vh;
+}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:0 8px 26px;border-bottom:1px solid rgba(255,255,255,0.1);margin-bottom:18px}
+.sb-mark{width:32px;height:32px;background:var(--ember);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sb-name{font-family:var(--font-display);font-size:18px}
+.sb-tag{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+.sb-nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.sb-link{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-sm);
+  color:rgba(255,255,255,0.6);font-size:13.5px;border:none;background:transparent;width:100%;text-align:left;
+  transition:all var(--t-fast);
+}
+.sb-link:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.sb-link.active{color:#fff;background:var(--ember)}
+.sb-icon{font-size:15px;width:18px;text-align:center}
+.sb-foot{padding-top:14px;border-top:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:6px}
+.sb-foot a, .sb-foot button{
+  font-size:12.5px;color:rgba(255,255,255,0.5);padding:8px 12px;border-radius:var(--radius-sm);
+  background:transparent;border:none;text-align:left;transition:all var(--t-fast);
+}
+.sb-foot a:hover, .sb-foot button:hover{color:#fff;background:rgba(255,255,255,0.07)}
+
+.main{flex:1;padding:32px 40px 60px;max-width:1180px}
+.page{display:none}
+.page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:26px;gap:16px;flex-wrap:wrap}
+.page-title{font-family:var(--font-display);font-size:30px}
+.page-sub{font-size:13px;color:var(--ink-3);margin-top:4px}
+
+/* ── BUTTONS ──────────────────────────────────── */
+.btn{padding:10px 18px;border-radius:var(--radius-sm);border:none;font-size:13.5px;font-weight:500;transition:all var(--t-fast)}
+.btn-primary{background:var(--ember);color:#fff}
+.btn-primary:hover{background:var(--ember-light)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--paper-3)}
+.btn-ghost:hover{border-color:var(--ink-3)}
+.btn-danger{background:var(--red-pale);color:var(--red)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--paper-3);background:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;transition:all var(--t-fast)}
+.icon-btn:hover{border-color:var(--ink-3)}
+
+/* ── STAT CARDS ───────────────────────────────── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:30px}
+.stat-card{background:#fff;border-radius:var(--radius-md);padding:20px 22px;box-shadow:var(--shadow-card)}
+.stat-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px}
+.stat-num{font-family:var(--font-display);font-size:28px;line-height:1}
+.stat-label{font-size:12px;color:var(--ink-3);margin-top:6px}
+
+.section-card{background:#fff;border-radius:var(--radius-md);box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:24px}
+.section-card-head{padding:18px 22px;border-bottom:1px solid var(--paper-2);display:flex;align-items:center;justify-content:space-between}
+.section-card-title{font-size:14.5px;font-weight:500}
+
+/* ── TABLE ────────────────────────────────────── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;color:var(--ink-3);padding:12px 22px;background:var(--paper-2);font-weight:500;white-space:nowrap}
+td{padding:14px 22px;font-size:13.5px;border-top:1px solid var(--paper-2);vertical-align:middle}
+tr:hover td{background:var(--paper-2)}
+.cell-title{font-weight:500;display:flex;align-items:center;gap:8px}
+.cell-emoji{font-size:18px}
+.cell-muted{color:var(--ink-3);font-size:12.5px}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;background:var(--paper-3);color:var(--ink-2)}
+.actions-cell{display:flex;gap:6px}
+
+/* status pill + select */
+.status-select{
+  font-size:12px;font-weight:500;padding:5px 10px;border-radius:20px;border:1.5px solid transparent;
+  background:var(--leaf-pale);color:var(--leaf);appearance:none;cursor:pointer;
+}
+.status-select[data-status="Cancelled"]{background:var(--red-pale);color:var(--red)}
+.status-select[data-status="Preparing"]{background:var(--gold-pale);color:var(--gold)}
+.status-select[data-status="Out for Delivery"]{background:var(--ember-pale);color:var(--ember)}
+
+.empty-state{padding:60px 20px;text-align:center;color:var(--ink-3)}
+.empty-state-icon{font-size:34px;margin-bottom:10px}
+.empty-state-title{font-size:14px;color:var(--ink-2);font-weight:500;margin-bottom:4px}
+.empty-state-sub{font-size:12.5px}
+
+/* order item chips inside expanded row */
+.order-chips{display:flex;flex-wrap:wrap;gap:6px}
+.order-chip{font-size:11px;background:var(--paper-2);padding:3px 9px;border-radius:20px;color:var(--ink-2)}
+
+/* ── COMMENTS ─────────────────────────────────── */
+.comment-group{margin-bottom:18px}
+.comment-group-head{font-size:13px;font-weight:500;padding:14px 22px;background:var(--paper-2);display:flex;align-items:center;gap:8px}
+.comment-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:14px 22px;border-top:1px solid var(--paper-2)}
+.comment-author{font-size:12.5px;font-weight:500;margin-bottom:3px}
+.comment-text{font-size:13px;color:var(--ink-2);font-style:italic}
+
+/* ── FAN FAVORITE ─────────────────────────────── */
+.ff-card{display:flex;gap:20px;align-items:center;padding:24px}
+.ff-emoji{width:72px;height:72px;border-radius:var(--radius-md);background:var(--gold-pale);display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0}
+.ff-title{font-family:var(--font-display);font-size:21px}
+.ff-desc{font-size:13px;color:var(--ink-3);margin-top:4px;max-width:480px}
+.ff-form{display:flex;gap:10px;padding:0 22px 22px;align-items:center}
+
+/* ── MODAL ────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(26,18,8,0.5);z-index:600;
+  display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  width:100%;max-width:560px;background:var(--paper);border-radius:var(--radius-lg);
+  padding:30px 32px 32px;box-shadow:var(--shadow-float);
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-family:var(--font-display);font-size:21px}
+.modal-close{width:28px;height:28px;border-radius:8px;border:none;background:var(--paper-3);font-size:14px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.4px}
+.field input,.field textarea,.field select{
+  width:100%;padding:10px 12px;border:1.5px solid var(--paper-3);border-radius:var(--radius-sm);
+  font-size:13.5px;background:#fff;outline:none;transition:border-color var(--t-fast);
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--ember)}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-hint{font-size:11px;color:var(--ink-3);margin-top:4px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+/* ── TOAST ────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:12px 22px;border-radius:30px;font-size:13px;
+  opacity:0;pointer-events:none;transition:all 0.25s ease;z-index:900;box-shadow:var(--shadow-float);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.error{background:var(--red)}
+.toast.success{background:var(--leaf)}
+
+@media(max-width:860px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s ease;z-index:700;width:220px}
+  .sidebar.open{transform:none}
+  .main{padding:20px 18px 60px;width:100%}
+  .mobile-bar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .mobile-bar button{background:var(--ink);color:#fff;border:none;width:36px;height:36px;border-radius:8px;font-size:15px}
+}
+@media(min-width:861px){.mobile-bar{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ── PASSWORD GATE ─────────────────────────────── -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-mark">🔒</div>
+    <div class="gate-title">CookNest Admin</div>
+    <div class="gate-sub">Enter the admin password to continue</div>
+    <input type="password" class="gate-input" id="gate-pass" placeholder="••••••••" autocomplete="off" onkeydown="if(event.key==='Enter')tryUnlock()">
+    <button class="gate-btn" onclick="tryUnlock()">Enter dashboard</button>
+    <div class="gate-err" id="gate-err"></div>
+    <div class="gate-hint">Default password: cooknest-admin</div>
+  </div>
+</div>
+
+<!-- ── APP ────────────────────────────────────────── -->
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-mark">🍳</div>
+      <div><div class="sb-name">CookNest</div><div class="sb-tag">Admin</div></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="sb-link active" data-page="dashboard" onclick="showPage('dashboard')"><span class="sb-icon">📊</span>Dashboard</button>
+      <button class="sb-link" data-page="recipes" onclick="showPage('recipes')"><span class="sb-icon">🍽️</span>Recipes</button>
+      <button class="sb-link" data-page="orders" onclick="showPage('orders')"><span class="sb-icon">📦</span>Orders</button>
+      <button class="sb-link" data-page="users" onclick="showPage('users')"><span class="sb-icon">👤</span>Users</button>
+      <button class="sb-link" data-page="comments" onclick="showPage('comments')"><span class="sb-icon">💬</span>Comments</button>
+      <button class="sb-link" data-page="fanfav" onclick="showPage('fanfav')"><span class="sb-icon">⭐</span>Fan Favorite</button>
+    </nav>
+    <div class="sb-foot">
+      <a href="index.html" target="_blank">↗ View storefront</a>
+      <button onclick="lockOut()">Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-bar"><button onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><strong>CookNest Admin</strong></div>
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-head">
+        <div><div class="page-title">Dashboard</div><div class="page-sub">A snapshot of the CookNest store</div></div>
+      </div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="section-card">
+        <div class="section-card-head"><span class="section-card-title">Recent orders</span><button class="btn btn-ghost btn-sm" onclick="showPage('orders')">View all →</button></div>
+        <div class="table-wrap"><table id="recent-orders-table"></table></div>
+      </div>
+    </section>
+
+    <!-- RECIPES -->
+    <section class="page" id="page-recipes">
+      <div class="page-head">
+        <div><div class="page-title">Recipes</div><div class="page-sub" id="recipes-count-sub"></div></div>
+        <button class="btn btn-primary" onclick="openRecipeModal()">+ Add recipe</button>
+      </div>
+      <div class="section-card"><div class="table-wrap"><table id="recipes-table"></table></div></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="page" id="page-orders">
+      <div class="page-head">
+        <div><div class="page-title">Orders</div><div class="page-sub" id="orders-count-sub"></div></div>
+      </div>
+      <div class="section-card"><div class="table-wrap"><table id="orders-table"></table></div></div>
+    </section>
+
+    <!-- USERS -->
+    <section class="page" id="page-users">
+      <div class="page-head">
+        <div><div class="page-title">Users</div><div class="page-sub" id="users-count-sub"></div></div>
+      </div>
+      <div class="section-card"><div class="table-wrap"><table id="users-table"></table></div></div>
+    </section>
+
+    <!-- COMMENTS -->
+    <section class="page" id="page-comments">
+      <div class="page-head">
+        <div><div class="page-title">Comments</div><div class="page-sub">Moderate recipe reviews and comments</div></div>
+      </div>
+      <div class="section-card" id="comments-wrap"></div>
+    </section>
+
+    <!-- FAN FAVORITE -->
+    <section class="page" id="page-fanfav">
+      <div class="page-head">
+        <div><div class="page-title">Fan Favorite</div><div class="page-sub">Choose the recipe featured as this week's fan favorite</div></div>
+      </div>
+      <div class="section-card">
+        <div class="ff-card" id="ff-preview"></div>
+        <div class="ff-form">
+          <select id="ff-select" class="field" style="flex:1;padding:10px 12px;border:1.5px solid var(--paper-3);border-radius:8px;font-size:13.5px"></select>
+          <button class="btn btn-primary" onclick="saveFanFav()">Save</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- RECIPE MODAL -->
+<div class="modal-overlay" id="recipe-modal-overlay" onclick="if(event.target===this)closeRecipeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="recipe-modal-title">Add recipe</div>
+      <button class="modal-close" onclick="closeRecipeModal()">✕</button>
+    </div>
+    <input type="hidden" id="rf-id">
+    <div class="field-row">
+      <div class="field"><label>Emoji</label><input id="rf-emoji" maxlength="4" placeholder="🍝"></div>
+      <div class="field"><label>Category</label><input id="rf-cat" placeholder="Filipino"></div>
+    </div>
+    <div class="field"><label>Title</label><input id="rf-title" placeholder="Chicken Adobo"></div>
+    <div class="field"><label>Description</label><textarea id="rf-desc" placeholder="Short, appetizing description"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>Price (₱)</label><input id="rf-price" type="number" min="0"></div>
+      <div class="field"><label>Rating (0–5)</label><input id="rf-rating" type="number" min="0" max="5" step="0.1"></div>
+    </div>
+    <div class="field"><label>Reviews count</label><input id="rf-reviews" type="number" min="0"></div>
+    <div class="field"><label>Ingredients (one per line)</label><textarea id="rf-ing" placeholder="500g chicken pieces&#10;½ cup soy sauce"></textarea></div>
+    <div class="field"><label>Steps (one per line)</label><textarea id="rf-steps" placeholder="Marinate the chicken...&#10;Sauté the garlic..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeRecipeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRecipe()">Save recipe</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── STORAGE (shares keys with the CookNest storefront) ──────── */
+const K={R:'cn_recipes',C:'cn_cart',O:'cn_orders',W:'cn_wish',CM:'cn_comments',FF:'cn_fanfav',US:'cn_users',CU:'cn_currentuser'};
+const ADMIN_PASS_KEY='cn_admin_pass';
+const DEFAULT_PASS='cooknest-admin';
+const STATUSES=['Confirmed','Preparing','Out for Delivery','Delivered','Cancelled'];
+
+const DEFAULTS=[
+  {id:1,title:'Spaghetti Bolognese',cat:'Italian',emoji:'🍝',desc:'Rich meat sauce over al dente spaghetti — a timeless Italian staple perfected over hours.',ing:['500g ground beef','400g spaghetti','800g canned tomatoes','1 large onion','3 cloves garlic','2 tbsp olive oil','Salt & black pepper'],steps:['Bring a large pot of salted water to a boil and cook pasta until al dente. Drain and set aside.','Dice onion and mince garlic. Sauté in olive oil over medium heat until softened and fragrant, about 5 minutes.','Add ground beef to the pan. Break apart with a wooden spoon and cook until fully browned.','Pour in canned tomatoes, season generously with salt and pepper. Stir well and reduce heat.','Simmer the sauce uncovered for at least 20 minutes, stirring occasionally, until thickened.','Toss pasta with sauce. Serve topped with freshly grated parmesan and torn basil.'],price:199,rating:4.8,reviews:124,added:'2024-01-10'},
+  {id:2,title:'Chicken Curry',cat:'Asian',emoji:'🍛',desc:'Aromatic coconut-based curry with tender chicken, warming spices and silky sauce.',ing:['500g chicken breast','400ml coconut milk','2 tbsp curry powder','1 onion','3 cloves garlic','1 tbsp fresh ginger','2 tbsp neutral oil','Salt to taste'],steps:['Heat oil in a deep pan. Sauté diced onion, garlic, and grated ginger over medium heat until golden.','Add chicken pieces and sear until sealed on all sides — don\'t stir too much so it colours nicely.','Stir in curry powder and cook for 60 seconds to bloom the spices.','Pour in coconut milk. Stir to combine and scrape up any browned bits from the bottom.','Simmer uncovered on low heat for 20 minutes until chicken is cooked through and sauce is thick.','Season with salt, serve over steamed jasmine rice with fresh coriander.'],price:179,rating:4.6,reviews:89,added:'2024-01-15'},
+  {id:3,title:'Chicken Adobo',cat:'Filipino',emoji:'🍗',desc:'The national dish of the Philippines — tangy, savoury, and deeply satisfying with every bite.',ing:['1kg chicken pieces','½ cup soy sauce','¼ cup white cane vinegar','1 head garlic (crushed)','2 bay leaves','1 tsp black peppercorns','2 tbsp cooking oil','1 tsp sugar (optional)'],steps:['Combine chicken with soy sauce and vinegar in a bowl. Marinate for at least 30 minutes (overnight is better).','Heat oil in a wide pan over medium-high heat. Sauté the crushed garlic until golden and fragrant.','Add the marinated chicken along with all the marinade liquid, bay leaves, and peppercorns.','Bring to a boil, then reduce heat and simmer uncovered for 30 minutes, turning chicken halfway.','Optional: Remove chicken and pan-fry in a separate pan to caramelize and crisp the skin.','Reduce remaining sauce until slightly syrupy. Pour over chicken and serve with steamed rice.'],price:159,rating:4.9,reviews:201,added:'2024-01-05'},
+  {id:4,title:'Pancit Canton',cat:'Filipino',emoji:'🍜',desc:'Stir-fried egg noodles loaded with vegetables and your choice of pork or chicken.',ing:['250g canton noodles','200g pork belly (sliced thin)','1 cup cabbage (shredded)','1 carrot (julienned)','3 tbsp soy sauce','2 cups chicken broth','2 cloves garlic','Calamansi to serve'],steps:['Blanch canton noodles in boiling water for 2 minutes, drain and set aside.','Sauté garlic in oil, add pork and cook until browned. Season lightly with soy sauce.','Add carrots and cabbage. Stir-fry for 2 minutes until just tender but still crisp.','Pour in chicken broth and remaining soy sauce. Bring to a rolling boil.','Add noodles and toss constantly until all liquid is absorbed and noodles are coated.','Serve with calamansi halves on the side and a dash of patis if desired.'],price:139,rating:4.5,reviews:67,added:'2024-02-01'},
+  {id:5,title:'Caesar Salad',cat:'Healthy',emoji:'🥗',desc:'Crisp romaine with hand-whisked dressing, golden croutons, and aged parmesan.',ing:['1 head romaine lettuce','½ cup Caesar dressing','1 cup croutons','¼ cup parmesan (shaved)','2 tbsp fresh lemon juice','Freshly cracked black pepper'],steps:['Wash romaine thoroughly and spin dry. Tear into generous bite-sized pieces.','Whisk Caesar dressing together with fresh lemon juice until smooth and emulsified.','Add lettuce to a large wide bowl. Pour dressing and toss well to coat every leaf.','Add most of the croutons and parmesan. Toss once more gently.','Transfer to serving plates. Top with remaining croutons, parmesan, and generous black pepper.','Serve immediately — the croutons lose their crunch within minutes.'],price:119,rating:4.3,reviews:45,added:'2024-02-10'},
+  {id:6,title:'Leche Flan',cat:'Dessert',emoji:'🍮',desc:'Classic Filipino caramel custard — silky, burnished, and utterly indulgent.',ing:['10 egg yolks','1 can (300ml) condensed milk','1 can (370ml) evaporated milk','1 tsp vanilla extract','1 cup white sugar (for caramel)','2 tbsp water'],steps:['Combine sugar and water in a heavy llanera over low heat. Do not stir — swirl gently until a deep amber caramel forms. Remove from heat.','Let caramel cool slightly and harden in the llanera. It will crack slightly as you tilt it — this is fine.','Whisk egg yolks in a bowl until smooth. Add condensed milk, evaporated milk, and vanilla. Whisk until combined.','Strain the custard mixture twice through a fine-mesh sieve to remove bubbles and chalazae.','Pour carefully over the set caramel. Cover tightly with foil.','Steam over low-medium heat for 45 minutes, or bake in a water bath at 160°C for 50 minutes. A toothpick should come out clean.'],price:129,rating:4.7,reviews:156,added:'2024-01-20'}
+];
+
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let recipes=load(K.R,DEFAULTS);
+let orders=load(K.O,[]);
+let comments=load(K.CM,{});
+let users=load(K.US,[]);
+let fanFavId=load(K.FF,3);
+
+/* ── GATE ─────────────────────────────────────── */
+function tryUnlock(){
+  const pass=load(ADMIN_PASS_KEY,DEFAULT_PASS);
+  const entered=document.getElementById('gate-pass').value;
+  if(entered===pass){
+    sessionStorage.setItem('cn_admin_unlocked','1');
+    document.getElementById('gate').style.display='none';
+    document.getElementById('app').classList.add('show');
+    renderAll();
+  }else{
+    document.getElementById('gate-err').textContent='Incorrect password. Try again.';
+  }
+}
+function lockOut(){
+  sessionStorage.removeItem('cn_admin_unlocked');
+  location.reload();
+}
+if(sessionStorage.getItem('cn_admin_unlocked')==='1'){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').classList.add('show');
+}
+
+/* ── NAV ──────────────────────────────────────── */
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.sb-link').forEach(el=>el.classList.toggle('active',el.dataset.page===p));
+  document.getElementById('sidebar').classList.remove('open');
+  if(p==='dashboard')renderDashboard();
+  if(p==='recipes')renderRecipes();
+  if(p==='orders')renderOrdersTable();
+  if(p==='users')renderUsers();
+  if(p==='comments')renderComments();
+  if(p==='fanfav')renderFanFav();
+}
+
+function renderAll(){
+  recipes=load(K.R,DEFAULTS);orders=load(K.O,[]);comments=load(K.CM,{});users=load(K.US,[]);fanFavId=load(K.FF,3);
+  renderDashboard();renderRecipes();renderOrdersTable();renderUsers();renderComments();renderFanFav();
+}
+
+/* ── TOAST ────────────────────────────────────── */
+let _tt;
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show'+(type?' '+type:'');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.className='toast',2600);
+}
+
+/* ── DASHBOARD ────────────────────────────────── */
+function renderDashboard(){
+  const revenue=orders.reduce((a,o)=>a+(o.total||0),0);
+  const totalComments=Object.values(comments).reduce((a,c)=>a+c.length,0);
+  const stats=[
+    {icon:'🍽️',bg:'var(--ember-pale)',num:recipes.length,label:'Recipes'},
+    {icon:'📦',bg:'var(--gold-pale)',num:orders.length,label:'Orders placed'},
+    {icon:'💰',bg:'var(--leaf-pale)',num:'₱'+revenue.toLocaleString(),label:'Total revenue'},
+    {icon:'👤',bg:'var(--ember-pale)',num:users.length,label:'Registered users'},
+    {icon:'💬',bg:'var(--gold-pale)',num:totalComments,label:'Comments'}
+  ];
+  document.getElementById('stats-grid').innerHTML=stats.map(s=>`
+    <div class="stat-card">
+      <div class="stat-icon" style="background:${s.bg}">${s.icon}</div>
+      <div class="stat-num">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`).join('');
+
+  const recent=orders.slice(0,5);
+  const table=document.getElementById('recent-orders-table');
+  if(!recent.length){
+    table.outerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-title">No orders yet</div><div class="empty-state-sub">Orders placed on the storefront will appear here.</div></div>';
+    return;
+  }
+  table.innerHTML=`
+    <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>${recent.map(o=>`
+      <tr>
+        <td class="cell-muted">${o.id}</td>
+        <td>${o.name}</td>
+        <td><div class="order-chips">${o.items.map(i=>`<span class="order-chip">${i.emoji} ×${i.qty}</span>`).join('')}</div></td>
+        <td>₱${o.total}</td>
+        <td><span class="tag">${o.status}</span></td>
+        <td class="cell-muted">${o.date}</td>
+      </tr>`).join('')}</tbody>`;
+}
+
+/* ── RECIPES ──────────────────────────────────── */
+function renderRecipes(){
+  document.getElementById('recipes-count-sub').textContent=recipes.length+' recipe'+(recipes.length===1?'':'s')+' in the catalog';
+  const table=document.getElementById('recipes-table');
+  if(!recipes.length){
+    table.parentElement.innerHTML='<div class="empty-state"><div class="empty-state-icon">🍽️</div><div class="empty-state-title">No recipes yet</div><div class="empty-state-sub">Add your first recipe to get started.</div></div>';
+    return;
+  }
+  table.innerHTML=`
+    <thead><tr><th>Recipe</th><th>Category</th><th>Price</th><th>Rating</th><th>Reviews</th><th></th></tr></thead>
+    <tbody>${recipes.map(r=>`
+      <tr>
+        <td class="cell-title"><span class="cell-emoji">${r.emoji}</span>${r.title}</td>
+        <td><span class="tag">${r.cat}</span></td>
+        <td>₱${r.price}</td>
+        <td>★ ${r.rating}</td>
+        <td class="cell-muted">${r.reviews}</td>
+        <td class="actions-cell">
+          <button class="icon-btn" title="Edit" onclick="openRecipeModal(${r.id})">✎</button>
+          <button class="icon-btn" title="Delete" onclick="deleteRecipe(${r.id})">🗑</button>
+        </td>
+      </tr>`).join('')}</tbody>`;
+}
+
+function openRecipeModal(id){
+  const editing=id!=null;
+  document.getElementById('recipe-modal-title').textContent=editing?'Edit recipe':'Add recipe';
+  const r=editing?recipes.find(x=>x.id===id):null;
+  document.getElementById('rf-id').value=editing?id:'';
+  document.getElementById('rf-emoji').value=r?r.emoji:'';
+  document.getElementById('rf-cat').value=r?r.cat:'';
+  document.getElementById('rf-title').value=r?r.title:'';
+  document.getElementById('rf-desc').value=r?r.desc:'';
+  document.getElementById('rf-price').value=r?r.price:'';
+  document.getElementById('rf-rating').value=r?r.rating:'5';
+  document.getElementById('rf-reviews').value=r?r.reviews:'0';
+  document.getElementById('rf-ing').value=r?r.ing.join('\n'):'';
+  document.getElementById('rf-steps').value=r?r.steps.join('\n'):'';
+  document.getElementById('recipe-modal-overlay').classList.add('open');
+}
+function closeRecipeModal(){document.getElementById('recipe-modal-overlay').classList.remove('open')}
+
+function saveRecipe(){
+  const idVal=document.getElementById('rf-id').value;
+  const title=document.getElementById('rf-title').value.trim();
+  const cat=document.getElementById('rf-cat').value.trim();
+  const emoji=document.getElementById('rf-emoji').value.trim()||'🍽️';
+  const desc=document.getElementById('rf-desc').value.trim();
+  const price=parseFloat(document.getElementById('rf-price').value)||0;
+  const rating=parseFloat(document.getElementById('rf-rating').value)||5;
+  const reviews=parseInt(document.getElementById('rf-reviews').value)||0;
+  const ing=document.getElementById('rf-ing').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const steps=document.getElementById('rf-steps').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!title||!cat||!ing.length||!steps.length){showToast('Please fill in title, category, ingredients and steps','error');return}
+
+  if(idVal){
+    const r=recipes.find(x=>x.id===parseInt(idVal));
+    Object.assign(r,{title,cat,emoji,desc,price,rating,reviews,ing,steps});
+    showToast('Recipe updated','success');
+  }else{
+    const newId=recipes.length?Math.max(...recipes.map(r=>r.id))+1:1;
+    recipes.push({id:newId,title,cat,emoji,desc,price,rating,reviews,ing,steps,added:new Date().toISOString().slice(0,10)});
+    showToast('Recipe added','success');
+  }
+  save(K.R,recipes);
+  closeRecipeModal();
+  renderRecipes();renderDashboard();
+}
+
+function deleteRecipe(id){
+  const r=recipes.find(x=>x.id===id);
+  if(!confirm(`Delete "${r.title}"? This can't be undone.`))return;
+  recipes=recipes.filter(x=>x.id!==id);
+  save(K.R,recipes);
+  if(fanFavId===id){fanFavId=recipes[0]?recipes[0].id:null;save(K.FF,fanFavId);}
+  renderRecipes();renderDashboard();
+  showToast('Recipe deleted','success');
+}
+
+/* ── ORDERS ───────────────────────────────────── */
+function renderOrdersTable(){
+  document.getElementById('orders-count-sub').textContent=orders.length+' order'+(orders.length===1?'':'s')+' placed';
+  const table=document.getElementById('orders-table');
+  if(!orders.length){
+    table.parentElement.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div class="empty-state-title">No orders yet</div><div class="empty-state-sub">Orders placed on the storefront will appear here.</div></div>';
+    return;
+  }
+  table.innerHTML=`
+    <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>${orders.map(o=>`
+      <tr>
+        <td class="cell-muted">${o.id}</td>
+        <td>${o.name}<div class="cell-muted">${o.email}</div></td>
+        <td><div class="order-chips">${o.items.map(i=>`<span class="order-chip">${i.emoji} ${i.title} ×${i.qty}</span>`).join('')}</div></td>
+        <td>₱${o.total}</td>
+        <td class="cell-muted">${o.payment}</td>
+        <td>
+          <select class="status-select" data-status="${o.status}" onchange="updateOrderStatus('${o.id}',this.value)">
+            ${STATUSES.map(s=>`<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </td>
+        <td class="cell-muted">${o.date}</td>
+      </tr>`).join('')}</tbody>`;
+}
+function updateOrderStatus(id,status){
+  const o=orders.find(x=>x.id===id);
+  if(!o)return;
+  o.status=status;
+  save(K.O,orders);
+  renderOrdersTable();renderDashboard();
+  showToast('Order '+id+' marked as '+status,'success');
+}
+
+/* ── USERS ────────────────────────────────────── */
+function renderUsers(){
+  document.getElementById('users-count-sub').textContent=users.length+' registered user'+(users.length===1?'':'s');
+  const table=document.getElementById('users-table');
+  if(!users.length){
+    table.parentElement.innerHTML='<div class="empty-state"><div class="empty-state-icon">👤</div><div class="empty-state-title">No registered users yet</div><div class="empty-state-sub">Accounts created on the storefront will appear here.</div></div>';
+    return;
+  }
+  table.innerHTML=`
+    <thead><tr><th>Name</th><th>Email</th><th>Orders placed</th><th></th></tr></thead>
+    <tbody>${users.map((u,idx)=>{
+      const count=orders.filter(o=>o.email===u.email).length;
+      return `<tr>
+        <td class="cell-title">${u.name}</td>
+        <td class="cell-muted">${u.email}</td>
+        <td>${count}</td>
+        <td class="actions-cell"><button class="icon-btn" title="Remove" onclick="deleteUser(${idx})">🗑</button></td>
+      </tr>`;
+    }).join('')}</tbody>`;
+}
+function deleteUser(idx){
+  const u=users[idx];
+  if(!confirm(`Remove account for ${u.name}?`))return;
+  users.splice(idx,1);
+  save(K.US,users);
+  renderUsers();renderDashboard();
+  showToast('User removed','success');
+}
+
+/* ── COMMENTS ─────────────────────────────────── */
+function renderComments(){
+  const wrap=document.getElementById('comments-wrap');
+  const ids=Object.keys(comments).filter(id=>comments[id]&&comments[id].length);
+  if(!ids.length){
+    wrap.innerHTML='<div class="empty-state"><div class="empty-state-icon">💬</div><div class="empty-state-title">No comments yet</div><div class="empty-state-sub">Reviews left on recipes will appear here.</div></div>';
+    return;
+  }
+  wrap.innerHTML=ids.map(id=>{
+    const r=recipes.find(x=>x.id===parseInt(id));
+    const title=r?`${r.emoji} ${r.title}`:'Recipe #'+id;
+    return `<div class="comment-group">
+      <div class="comment-group-head">${title} <span class="cell-muted">(${comments[id].length})</span></div>
+      ${comments[id].map((c,i)=>`
+        <div class="comment-row">
+          <div><div class="comment-author">${c.name}</div><div class="comment-text">${c.text}</div></div>
+          <button class="icon-btn" title="Delete" onclick="deleteComment('${id}',${i})">🗑</button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+function deleteComment(id,idx){
+  if(!confirm('Delete this comment?'))return;
+  comments[id].splice(idx,1);
+  save(K.CM,comments);
+  renderComments();renderDashboard();
+  showToast('Comment deleted','success');
+}
+
+/* ── FAN FAVORITE ─────────────────────────────── */
+function renderFanFav(){
+  const sel=document.getElementById('ff-select');
+  sel.innerHTML=recipes.map(r=>`<option value="${r.id}" ${r.id===fanFavId?'selected':''}>${r.emoji} ${r.title}</option>`).join('');
+  const r=recipes.find(x=>x.id===fanFavId)||recipes[0];
+  document.getElementById('ff-preview').innerHTML=r?`
+    <div class="ff-emoji">${r.emoji}</div>
+    <div><div class="ff-title">${r.title}</div><div class="ff-desc">${r.desc}</div></div>
+  `:'<div class="empty-state">No recipes available to feature.</div>';
+}
+function saveFanFav(){
+  fanFavId=parseInt(document.getElementById('ff-select').value);
+  save(K.FF,fanFavId);
+  renderFanFav();
+  showToast('Fan favorite updated','success');
+}
+</script>
+</body>
+</html>
